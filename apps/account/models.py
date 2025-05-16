@@ -1,9 +1,7 @@
 from django.db import models
 from django.contrib.auth.hashers import make_password, check_password
 from libs.boost.mixin import ModelMixin
-from enum import Enum
 from django.db.models import UniqueConstraint
-import uuid
 
 # Create your models here.
 class Account(ModelMixin):
@@ -11,8 +9,7 @@ class Account(ModelMixin):
     username = models.CharField(max_length = 20)
     # 真实姓名
     fullname = models.CharField(max_length = 20, null=True)
-    # 所属部门
-    department = models.CharField(max_length = 100)
+    organization_code = models.CharField(max_length = 100)
     password_hash = models.CharField(max_length = 100)
     email = models.CharField(max_length=100)
     # 是否管理员
@@ -77,4 +74,3 @@ class AccountEmailAuthCode(ModelMixin):
     class Meta:
         db_table = 'account_email_auth_code'
         ordering = ('-id',)
-

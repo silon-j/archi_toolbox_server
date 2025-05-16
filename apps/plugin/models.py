@@ -53,6 +53,7 @@ class Plugin(ModelAudit):
         (TYPE_LINK, '链接'),
     )
     name = models.CharField(max_length=200)
+    code = models.CharField(max_length=20,verbose_name='插件编码', null=True)
     type = models.IntegerField(choices=TYPES_CHOICES, default=TYPE_LINK, verbose_name='版本类别')
     is_external = models.BooleanField(default=False, verbose_name='是否外部插件')
     description = models.TextField(verbose_name='插件说明', default='')

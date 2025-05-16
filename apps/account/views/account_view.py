@@ -67,7 +67,7 @@ class RegisterView(View):
         form, error = JsonParser(
             Argument('username', data_type=str, required=True),
             Argument('fullname', data_type=str, required=False),
-            Argument('department', data_type=str, required=True),
+            Argument('organization_code', data_type=str, required=True),
             Argument('email', data_type=str, required=True, filter_func=lambda email: email.endswith('@ecadi.com')),
             Argument('password', data_type=str, required=True),
             Argument('verify_code', data_type=str, required=True),
@@ -98,7 +98,7 @@ class RegisterView(View):
                 new_account : Account = Account(
                     username=form.username,
                     fullname = form.fullname,
-                    department = form.department,
+                    organization_code = form.organization_code,
                     email = form.email,
                     password_hash=Account.make_password(form.password)
                     )
@@ -107,7 +107,7 @@ class RegisterView(View):
                 # 如果找到软删除用户，则恢复该用户
                 exist_account.deleted_at = None
                 exist_account.fullname = form.fullname
-                exist_account.department = form.department
+                exist_account.organization_code = form.organization_code
                 exist_account.is_active = True
                 exist_account.password_hash = Account.make_password(form.password)
                 exist_account.save()
@@ -187,5 +187,5 @@ class UserInfoView(View):
         current_user = request.account
         if current_user is None:
             return JsonResponse(error_type=ErrorType.ACCOUNT_NOT_EXIST)
-        return JsonResponse(data={"username": current_user.username, "nickname": current_user.fullname, "avatarUrl": '', "is_admin": current_user.can_admin, 'is_super': current_user.is_super,  "email": current_user.email, 'department': current_user.department }, status_code=HttpStatus.HTTP_201_CREATED)
+        return JsonResponse(data={"username": current_user.username, "nickname": current_user.fullname, "avatarUrl": '', "is_admin": current_user.can_admin, 'is_super': current_user.is_super,  "email": current_user.email, 'organization_code': current_user.organization_code }, status_code=HttpStatus.HTTP_201_CREATED)
     

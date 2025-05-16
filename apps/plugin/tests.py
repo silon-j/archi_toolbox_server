@@ -18,7 +18,7 @@ def get_or_create_super_account(account):
         accountObj = Account.objects.create(
             username=account,
             fullname=account,
-            department='1',
+            organization_code='1',
             email=1,
             can_admin=True,
             is_super=True,
@@ -34,7 +34,7 @@ def get_or_create_normal_account(account):
         accountObj = Account.objects.create(
             username=account,
             fullname=account,
-            department='1',
+            organization_code='1',
             email=1,
             can_admin=False,
             is_super=False,

@@ -78,6 +78,7 @@ class PluginView(View):
             Argument('category_ids', data_type=list, required=True),
             Argument('version_no', data_type=str, required=True),
             Argument('description', data_type=str, required=True),
+            Argument('code', data_type=str, required=False),
             Argument('link', data_type=str, required=False),
             Argument('type', data_type=int, required=True, filter_func=lambda type: [Plugin.TYPE_PLUGIN, Plugin.TYPE_LINK, Plugin.TYPE_APPLICATION].__contains__(type)),
             Argument('attachment_url', data_type=str, required=True, help=f"请确认文件上传完成或填写文件链接"),
@@ -103,6 +104,7 @@ class PluginView(View):
                     name=plugin.name,
                     icon_url=plugin.icon_url,
                     link=plugin.link,
+                    code=plugin.code,
                     type=plugin.type,
                     description=plugin.description,
                     is_external=plugin.is_external if plugin.is_external is not None else False,
@@ -142,6 +144,7 @@ class PluginView(View):
         plugin, error = JsonParser(
             Argument('id', data_type=int, required=True, filter_func=lambda id: Plugin.objects.filter(id=id).exists()),
             Argument('name', data_type=str, required=False),
+            Argument('code', data_type=str, required=False),
             Argument('description', data_type=str, required=False),
             Argument('icon_url', data_type=str, required=False),
             Argument('category_ids', data_type=list, required=False),
@@ -155,6 +158,8 @@ class PluginView(View):
         plugin_obj = Plugin.objects.filter(id=plugin.id).first()
         if plugin.name:
             plugin_obj.name = plugin.name
+        if plugin.code:
+            plugin_obj.code = plugin.code
         if plugin.icon_url:
             plugin_obj.icon_url = plugin.icon_url
         if plugin.category_ids is not None:
@@ -234,6 +239,7 @@ class PluginListView(View):
                                     'id':plugin.id, 
                                     'icon_url':plugin.icon_url, 
                                     'name': plugin.name, 
+                                    'code': plugin.code, 
                                     'description': plugin.description, 
                                     'categories': [{'id':category.id, 'name':category.name, 'parent_name':category.parent.name if category.parent != None else None } for category in plugin.categories.all()],
                                     'type':plugin.type,

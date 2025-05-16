@@ -13,7 +13,7 @@ class AccountTestCase(TestCase):
         self.user = Account.objects.create(
             username='testuser',
             fullname='Test User',
-            department='IT',
+            organization_code='IT',
             email='test@ecadi.com',
             password_hash=Account.make_password('testpassword')
         )
@@ -59,7 +59,7 @@ class AccountTestCase(TestCase):
         response = self.client.post(reverse('register'), {
             'username': 'newuser',
             'fullname': 'New User',
-            'department': 'HR',
+            'organization_code': 'HR',
             'email': self.new_user_email,
             'password': 'newpassword',
             'verify_code': self.register_code,

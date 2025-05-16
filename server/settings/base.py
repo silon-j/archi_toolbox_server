@@ -104,6 +104,7 @@ middleware
 INSTALLED_APPS = [
     'corsheaders',
     'apps.account',
+    'apps.license',
     'apps.plugin',
     'apps.client'
 ]
@@ -155,6 +156,7 @@ CACHES = {
 AUTHENTICATION_EXCLUDES = (
     re.compile(r'^/api/v\d+/account/(?!admin).*'),
     re.compile(r'^/api/v\d+/client/*'), 
+    re.compile(r'^/api/v\d+/authorize/app-auth'), 
 )
 
 # token过期时间
