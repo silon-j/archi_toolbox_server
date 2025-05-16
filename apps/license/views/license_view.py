@@ -63,7 +63,7 @@ class LicenseAdminView(View):
                 )
                 if param.apps is not None:
                     for app in param.apps:
-                        app_id = int(app)
+                        app_id = int(app.get('id', 0))
                         if app_id > 0 and Plugin.objects.filter(id=app_id).filter(is_external=False).exists():
                             LicensePlugin.objects.create(license=license,plugin_id=app_id) 
                         else:
@@ -105,7 +105,7 @@ class LicenseAdminView(View):
                 if param.apps is not None:
                     LicensePlugin.objects.filter(license=license).delete()
                     for app in param.apps:
-                        app_id = int(app)
+                        app_id = int(app.get('id', 0))
                         if app_id > 0 and Plugin.objects.filter(id=app_id).filter(is_external=False).exists():
                             LicensePlugin.objects.create(license=license,plugin_id=app_id) 
                         else:
