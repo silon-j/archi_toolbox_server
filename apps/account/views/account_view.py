@@ -1,4 +1,5 @@
 from apps.account.models import Account, EmailAuthCodeChoice, AccountEmailAuthCode, LoginLog
+from apps.license.models import Organization
 from libs.boost.parser import Argument, JsonParser
 from libs.boost.http import JsonResponse, HttpStatus
 from const.error import ErrorType
@@ -10,7 +11,6 @@ from datetime import timedelta
 from django.db import transaction
 from utils.utils import get_client_ip
 import uuid
-import loguru
 
 class ChangePasswordView(View):
     
@@ -68,7 +68,7 @@ class RegisterView(View):
             Argument('username', data_type=str, required=True),
             Argument('fullname', data_type=str, required=False),
             Argument('organization_code', data_type=str, required=True),
-            Argument('email', data_type=str, required=True, filter_func=lambda email: email.endswith('@ecadi.com')),
+            Argument('email', data_type=str, required=True),
             Argument('password', data_type=str, required=True),
             Argument('verify_code', data_type=str, required=True),
         ).parse(request.body)
@@ -187,5 +187,10 @@ class UserInfoView(View):
         current_user = request.account
         if current_user is None:
             return JsonResponse(error_type=ErrorType.ACCOUNT_NOT_EXIST)
-        return JsonResponse(data={"username": current_user.username, "nickname": current_user.fullname, "avatarUrl": '', "is_admin": current_user.can_admin, 'is_super': current_user.is_super,  "email": current_user.email, 'organization_code': current_user.organization_code }, status_code=HttpStatus.HTTP_201_CREATED)
+        organization_name = '-'
+        if current_user.organization_code and len(current_user.organization_code) == 6:
+            organization = Organization.objects.first(code=current_user.organization_code) 
+            if organization:
+                organization_name = organization.name
+        return JsonResponse(data={"username": current_user.username, "nickname": current_user.fullname, "avatarUrl": '', "is_admin": current_user.can_admin, 'is_super': current_user.is_super,  "email": current_user.email, 'organization_name': organization_name }, status_code=HttpStatus.HTTP_201_CREATED)
     

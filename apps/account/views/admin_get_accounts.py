@@ -42,6 +42,7 @@ class AdminGetAllAccounts(View):
                                   {
                                     'id':account.id, 
                                     'username':account.username, 
+                                    'organization_code':account.organization_code, 
                                     'fullname':account.fullname, 
                                     'email': account.email, 
                                     'can_admin':account.can_admin,
