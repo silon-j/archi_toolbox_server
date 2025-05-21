@@ -23,7 +23,7 @@ class ChangePasswordView(View):
         修改密码
         '''
         form, error = JsonParser(
-            Argument('username', data_type=str, required=True),
+            Argument('email', data_type=str, required=True),
             Argument('password', data_type=str, required=True),
             Argument('verify_code', data_type=str, required=True),
         ).parse(request.body)
@@ -33,7 +33,7 @@ class ChangePasswordView(View):
             return JsonResponse(error_type=ErrorType.REQUEST_ILLEGAL)
         
         # 检查用户是否存在
-        account = Account.objects.filter(username=form.username).first()
+        account = Account.objects.filter(email=form.email).first()
         if account is None:
             # 用户不存在
             return JsonResponse(error_type=ErrorType.ACCOUNT_NOT_EXIST)
@@ -65,7 +65,7 @@ class RegisterView(View):
         注册一个用户
         '''
         form, error = JsonParser(
-            Argument('username', data_type=str, required=True),
+            Argument('username', data_type=str, required=False),
             Argument('fullname', data_type=str, required=False),
             Argument('organization_code', data_type=str, required=True),
             Argument('email', data_type=str, required=True),
@@ -76,7 +76,8 @@ class RegisterView(View):
         if error:
             # 客户端没有发送所需的参数
             return JsonResponse(error_type=ErrorType.REQUEST_ILLEGAL)
-        
+        if form.username is None:
+            form.username = form.email
         # 检查用户或者邮箱是否存在
         exist_account: Account = Account.all_objects.filter((Q(email=form.email) | Q(username=form.username))).first()
         if exist_account:
@@ -129,7 +130,7 @@ class LoginView(View):
     def post(self, request) -> JsonResponse:
         
         form, error = JsonParser(
-            Argument('username', data_type=str, required=True),
+            Argument('email', data_type=str, required=True),
             Argument('password', data_type=str, required=True),
         ).parse(request.body)
         
@@ -138,14 +139,14 @@ class LoginView(View):
         
 #       记录一次用户登录
         login_log = LoginLog(
-            username=form.username,
+            username=form.email,
             # 更新ip，使用utils里面的ip函数
             ip=get_client_ip(request),
             agent=request.META.get('HTTP_USER_AGENT', ''),
         )
 
         #匹配数据库是否一致,不一致则返回登录失败
-        account: Account = Account.objects.filter(username=form.username).first()
+        account: Account = Account.objects.filter(email=form.email).first()
         if account is None:
             # 用户名不存在
             login_log.message = ErrorType.ACCOUNT_NOT_EXIST.message
@@ -189,8 +190,8 @@ class UserInfoView(View):
             return JsonResponse(error_type=ErrorType.ACCOUNT_NOT_EXIST)
         organization_name = '-'
         if current_user.organization_code and len(current_user.organization_code) == 6:
-            organization = Organization.objects.first(code=current_user.organization_code) 
-            if organization:
-                organization_name = organization.name
+            organization = Organization.objects.filter(code=current_user.organization_code)
+            if organization.exists():
+                organization_name = organization.first().name
         return JsonResponse(data={"username": current_user.username, "nickname": current_user.fullname, "avatarUrl": '', "is_admin": current_user.can_admin, 'is_super': current_user.is_super,  "email": current_user.email, 'organization_name': organization_name }, status_code=HttpStatus.HTTP_201_CREATED)
     

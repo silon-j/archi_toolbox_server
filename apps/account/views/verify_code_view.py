@@ -54,7 +54,7 @@ class RegisterVerifyCode(View):
 
     def get(self, request)->JsonResponse:
         form, err = JsonParser(
-            Argument('email', data_type =str, required=True, filter_func=lambda email: email.endswith('@ecadi.com')),
+            Argument('email', data_type =str, required=True),
             ).parse(request.GET)
         '''
         注册新用户的发送验证码逻辑
@@ -65,7 +65,9 @@ class RegisterVerifyCode(View):
 
         if is_account_exist:
             return JsonResponse(error_type=ErrorType.ACCOUNT_EXIST)
-        
+        # 一分钟内不能多次发送
+        if AccountEmailAuthCode.objects.filter(email=form.email, created_at__gt=(timezone.now() - timedelta(minutes=1))).exists():
+            return JsonResponse(error_message="验证码发送过于频繁,请一分钟后重试")
         code = generate_random_str(6, True)
         email_auth_code = AccountEmailAuthCode(
             email=form.email,
@@ -91,14 +93,13 @@ class ChangePasswordVerifyCode(View):
 
     def get(self, request)-> JsonResponse:
         form, err = JsonParser(
-            Argument('username', data_type =str, required=True),
             Argument('email', data_type=str, required=True)
             ).parse(request.GET)
         
         if err:
             return JsonResponse(error_type=ErrorType.REQUEST_ILLEGAL)
         
-        account: Account = Account.objects.filter(email=form.email, username=form.username).first()
+        account: Account = Account.objects.filter(email=form.email).first()
         if account is None:
             return JsonResponse(error_type=ErrorType.ACCOUNT_NOT_EXIST)
 
