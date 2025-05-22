@@ -67,7 +67,7 @@ class RegisterView(View):
         form, error = JsonParser(
             Argument('username', data_type=str, required=False),
             Argument('fullname', data_type=str, required=False),
-            Argument('organization_code', data_type=str, required=True),
+            Argument('organization_code', data_type=str, required=False),
             Argument('email', data_type=str, required=True),
             Argument('password', data_type=str, required=True),
             Argument('verify_code', data_type=str, required=True),

@@ -2,6 +2,7 @@
 from apps.plugin.models import Plugin
 from utils.mixin import ModelAudit
 from django.db import models
+from django.utils import timezone
 
 class Organization(ModelAudit):
     """
@@ -22,7 +23,8 @@ class License(ModelAudit):
     key = models.CharField(max_length = 19, unique=True)
     server_info = models.CharField(max_length = 100)
     is_active = models.BooleanField(default=True)
-    expired_at = models.DateTimeField(null=True)
+    start_at = models.DateField(default=timezone.now)
+    expired_at = models.DateField(default=timezone.now)
     organization = models.ForeignKey(Organization, on_delete=models.SET_NULL, null=True, related_name='licenses')
 
     class Meta:
@@ -37,7 +39,7 @@ class License(ModelAudit):
         Returns:
             dict: Model 实例的所有属性
         """
-        dto_model = self.to_dict(selects=['id','key','expired_at','created_at','server_info','is_active'])
+        dto_model = self.to_dict(selects=['id','key','expired_at','start_at','created_at','server_info','is_active'])
         dto_model['organization_id'] = self.organization.id if self.organization else None
         dto_model['organization_name'] = self.organization.name if self.organization else None
         dto_model['apps'] = [{'id':app.plugin.id, 'name': app.plugin.name } for app in self.apps.all()] if self.apps.exists() else None
