@@ -99,7 +99,7 @@ class RegisterView(View):
                 new_account : Account = Account(
                     username=form.username,
                     fullname = form.fullname,
-                    organization_code = form.organization_code,
+                    organization_code = form.organization_code if form.organization_code else "",
                     email = form.email,
                     password_hash=Account.make_password(form.password)
                     )
@@ -108,7 +108,7 @@ class RegisterView(View):
                 # 如果找到软删除用户，则恢复该用户
                 exist_account.deleted_at = None
                 exist_account.fullname = form.fullname
-                exist_account.organization_code = form.organization_code
+                exist_account.organization_code = form.organization_code if form.organization_code else ""
                 exist_account.is_active = True
                 exist_account.password_hash = Account.make_password(form.password)
                 exist_account.save()
