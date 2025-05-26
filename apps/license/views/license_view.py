@@ -171,4 +171,4 @@ class AuthorizeView(View):
         ).first()
         if not license:
             return JsonResponse(error_message=f"授权码已过期")
-        return JsonResponse({'is_active':True, 'expired_time':license.license.expired_at.date()})
+        return JsonResponse({'is_active':True, 'expired_time':license.license.expired_at})
