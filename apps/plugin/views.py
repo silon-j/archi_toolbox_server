@@ -144,7 +144,7 @@ class PluginView(View):
         plugin, error = JsonParser(
             Argument('id', data_type=int, required=True, filter_func=lambda id: Plugin.objects.filter(id=id).exists()),
             Argument('name', data_type=str, required=False),
-            Argument('code', data_type=str, required=False),
+            Argument('code', data_type=str, required=False, nullable=True),
             Argument('description', data_type=str, required=False),
             Argument('icon_url', data_type=str, required=False),
             Argument('category_ids', data_type=list, required=False),
