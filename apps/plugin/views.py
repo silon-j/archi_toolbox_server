@@ -410,22 +410,9 @@ class PluginVersionView(View):
                         if developer.get('name','') == '':
                             transaction.savepoint_rollback(savepoint_id)
                             return JsonResponse(error_message=f"开发者名字{__FILED_REQUIRED__}")
-                        developer_id = int(developer.get('id',0))
-                        if developer_id > 0:
-                            if Developer.objects.filter(id=developer_id).exists():
-                                developer_obj = Developer.objects.filter(id=developer_id).first()
-                                developer_obj.name = developer.get('name')
-                                developer_obj.phone = developer.get('phone', '')
-                                developer_obj.email = developer.get('email','')
-                                developer_obj.save()
-                            else:
-                                transaction.savepoint_rollback(savepoint_id)
-                                return JsonResponse(error_message=f"不存在的开发者id-{developer_id}")
-                        else:
-                            developer_obj, created = Developer.objects.get_or_create(name=developer.get('name'),phone=developer.get('phone', ''),email=developer.get('email','')) 
-                        developers.append(developer_obj)
+                        developer, created = Developer.objects.get_or_create(name=developer.get('name'),phone=developer.get('phone', ''),email=developer.get('email','')) 
+                        developers.append(developer)
                     pluginVersionObj.authors.set(developers)
-                    
                 pluginVersionObj.save()
                 return JsonResponse(status_code=HttpStatus.HTTP_200_OK)
     
