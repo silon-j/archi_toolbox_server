@@ -78,18 +78,20 @@ class Plugin(ModelAudit):
     
 # 插件版本信息
 class PluginVersion(ModelAudit):
-    STATUS_NEW=1
+    STATUS_NEW=1        #目前未使用，暂留
     STATUS_PENDING=2
-    STATUS_APROVE=3
-    STATUS_PULISH=4
+    STATUS_APPROVE=3
+    STATUS_PUBLISH=4
     STATUS_FAIL=5
+    STATUS_DISMISS=6
 
     STATUSES_CHOICES = [
         (STATUS_NEW, '新建'),
         (STATUS_PENDING, '待审核'),
-        (STATUS_APROVE, '已审核'),
-        (STATUS_PULISH, '发布'),
+        (STATUS_APPROVE, '已审核'),
+        (STATUS_PUBLISH, '发布'),
         (STATUS_FAIL, '审核不通过'),
+        (STATUS_DISMISS, '下架'),
     ]
     plugin = models.ForeignKey(Plugin, on_delete=models.CASCADE, related_name='versions')
     version_no = models.CharField(max_length=50,verbose_name='版本号')
@@ -99,6 +101,7 @@ class PluginVersion(ModelAudit):
     execution_file_path = models.CharField(max_length=200,verbose_name='应用入口',null=True,blank=True)
     authors = models.ManyToManyField(Developer, db_table='r_plugin_version_developer')
     status = models.IntegerField(choices=STATUSES_CHOICES, default=STATUS_NEW, verbose_name='状态')
+    review_comment = models.TextField(verbose_name='审核意见', null=True, blank=True)
     publish_date = models.DateTimeField("发布时间", default=timezone.now)
     def __str__(self):
         return self.plugin.name
@@ -125,3 +128,46 @@ class OperationLog(ModelMixin):
     class Meta:
         db_table = 'plugin_operation_log'
         ordering = ('id',)
+
+
+# 插件版本反馈信息
+class PluginVersionFeedback(ModelAudit):
+    version = models.ForeignKey(PluginVersion, on_delete=models.CASCADE, related_name='feedbacks')
+    content = models.TextField(verbose_name='反馈内容')
+
+    def __str__(self):
+        return f"Feedback on {self.version.plugin.name} v{self.version.version_no}"
+
+    class Meta:
+        db_table = 'plugin_version_feedback'
+        ordering = ('-created_at',)
+
+    def __str__(self):
+        return f"Feedback on {self.version.plugin.name} v{self.version.version_no}"
+
+
+# 插件版本评分信息
+class PluginVersionRating(ModelAudit):
+    version = models.ForeignKey(PluginVersion, on_delete=models.CASCADE, related_name='ratings')
+    score = models.IntegerField(verbose_name='评分', choices=[(i, str(i)) for i in range(1, 6)])
+    is_newest = models.BooleanField(default=True, verbose_name='是否最新')
+
+    def __str__(self):
+        return f"Rating for {self.version.plugin.name} v{self.version.version_no} by {self.created_user.username}"
+
+    class Meta:
+        db_table = 'plugin_version_rating'
+        ordering = ('-created_at',)
+
+# 插件收藏信息
+class PluginVersionFavorite(ModelMixin):
+    version = models.ForeignKey(PluginVersion, on_delete=models.CASCADE, related_name='favorites')
+    created_user = models.ForeignKey(Account, on_delete=models.SET_NULL, verbose_name='创建人', related_name='+', null=True)
+
+    def __str__(self):
+        return f"Favorite for {self.version.plugin.name} v{self.version.version_no} by {self.created_user.username}"
+
+    class Meta:
+        db_table = 'plugin_version_favorite'
+        unique_together = ('version', 'created_user')
+        ordering = ('-created_at',)

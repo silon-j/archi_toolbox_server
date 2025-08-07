@@ -1,6 +1,8 @@
 from django.urls import path
 
-from .views import *
+from apps.plugin.views.plugin_views import *
+from apps.plugin.views.plugin_version_views import *
+
 
 urlpatterns = [
     path('/cos-credential', CosTempCredentialView.as_view()),
